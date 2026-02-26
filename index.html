@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAOD 潜在ランク診断</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Noto Sans JP', sans-serif; }
+      /* スムーズスクロール */
+      html { scroll-behavior: smooth; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+    
+    <div class="sticky top-0 z-30 w-full border-b border-slate-200 bg-white/80 backdrop-blur-md shadow-sm">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-3 text-[10px] sm:text-xs text-slate-600 font-medium">
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-white font-bold">7</span> 当てはまる</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-400 text-white font-bold">6</span> おおむね</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-300 text-white font-bold">5</span> どちらかといえば</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-slate-300 text-white font-bold">4</span> どちらともいえない</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-rose-300 text-white font-bold">3</span> どちらかといえば</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-rose-400 text-white font-bold">2</span> おおむね</span>
+        <span class="flex items-center gap-1"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-white font-bold">1</span> 当てはまらない</span>
+      </div>
+    </div>
+
+    <main class="mx-auto max-w-3xl px-4 py-8 md:py-12">
+      <div class="mb-10 text-center">
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">CAOD 潜在ランク診断</h1>
+        <p class="mt-4 text-sm text-slate-500 sm:text-base">直近のあなたの状態について、最も当てはまるものを直感でお選びください。</p>
+      </div>
+
+      <form id="diagnosisForm" class="space-y-6"></form>
+
+      <div class="mt-12 text-center">
+        <button
+          id="submitBtn"
+          type="button"
+          class="group relative inline-flex w-full max-w-sm items-center justify-center gap-3 rounded-full bg-indigo-600 px-8 py-4 text-lg font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-indigo-700 hover:shadow-indigo-200 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:hover:translate-y-0"
+        >
+          <svg id="spinner" class="hidden h-5 w-5 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-30"></circle>
+            <path fill="currentColor" class="opacity-90" d="M22 12a10 10 0 0 1-10 10v-4a6 6 0 0 0 6-6h4z"></path>
+          </svg>
+          <span id="submitText">診断結果を見る</span>
+        </button>
+      </div>
+
+      <section id="result" class="mt-16 hidden scroll-mt-24 rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/50 md:p-10 border border-slate-100">
+        <div class="text-center">
+          <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold tracking-wider text-indigo-600">RESULT</span>
+          <h2 class="mt-2 text-2xl font-bold text-slate-800">診断結果</h2>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div class="flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-white p-6 border border-indigo-100/50">
+            <p class="text-sm font-medium text-slate-500">推定ランク</p>
+            <p id="estRank" class="mt-1 text-5xl font-extrabold text-indigo-600 tracking-tighter"></p>
+            <p class="mt-4 text-sm text-slate-600">総合スコア: <span id="rawScore" class="font-bold text-slate-800"></span></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <p class="text-xs font-semibold text-slate-500">不均衡 (Imbalance)</p>
+              <p id="scImbalance" class="mt-1 text-xl font-bold text-slate-800"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <p class="text-xs font-semibold text-slate-500">剥奪 (Deprivation)</p>
+              <p id="scDeprivation" class="mt-1 text-xl font-bold text-slate-800"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <p class="text-xs font-semibold text-slate-500">疎外 (Alienation)</p>
+              <p id="scAlienation" class="mt-1 text-xl font-bold text-slate-800"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-100">
+              <p class="text-xs font-semibold text-slate-500">周辺化 (Marginalization)</p>
+              <p id="scMarginalization" class="mt-1 text-xl font-bold text-slate-800"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          <h3 class="text-sm font-bold text-slate-700 mb-6 flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            ランク別所属確率
+          </h3>
+          <div id="chartContainer" class="flex h-48 items-end justify-between gap-2 px-2 md:px-6"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 hidden transform items-center gap-2 rounded-full bg-slate-800 px-6 py-3 text-sm font-medium text-white shadow-2xl transition-all duration-300">
+      <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      診断が完了しました
+    </div>
+
+    <script>
+      const questionTexts = [
+        '忙しくて、生活のリズムが乱れている',
+        '趣味を楽しめる場所がない',
+        '日々の生活に達成感がない',
+        '自分の意見をあまり聞いてもらえない',
+        '好きな活動を楽しめない',
+        '熱心に仕事をしても、認めてもらえない',
+        '日々の生活が忙しすぎて疲れがたまっている',
+        '話して楽しくない相手と無理に会話をしている',
+        '自分にとって大切なことをする機会がない',
+        '日々の生活が退屈である',
+        '周囲の人と違う扱いをされているような気がする',
+        '休む時間がなくてしんどい',
+        '日々の生活を無駄に過ごしているな気がする',
+        '自分が好んで行っていることを友達や仲間から批判されたり、からかわれたりする',
+        '忙しすぎるため、睡眠不足が続いている',
+        '知人のストレス発散に無理に付き合わされた',
+      ];
+
+      const scaleValues = [7, 6, 5, 4, 3, 2, 1];
+      const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby0pFpDsbbHR5Boik1srLghdomKo7FHl31xXTGgGivbqQnmVNKXU585uS1vZQX3kAqj2g/exec';
+
+      const form = document.getElementById('diagnosisForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitText = document.getElementById('submitText');
+      const spinner = document.getElementById('spinner');
+
+      // 設問の動的生成（テンプレートリテラルでスッキリ記述）
+      const formHtml = questionTexts.map((text, index) => {
+        const i = index + 1;
+        const optionsHtml = scaleValues.map(val => {
+          const isNeutral = val === 4;
+          return `
+            <div class="relative flex-1 text-center">
+              <input type="radio" name="Item${i}" value="${val}" id="item${i}-${val}" class="peer hidden" ${isNeutral ? 'checked' : ''}>
+              <label for="item${i}-${val}" class="mx-auto flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-slate-200 bg-white text-sm md:text-base font-semibold text-slate-500 transition-all duration-200 hover:bg-indigo-50 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-md">
+                ${val}
+              </label>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md md:p-7">
+            <div class="mb-4 flex items-start gap-3">
+              <span class="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-sm font-bold text-indigo-700">Q${i}</span>
+              <p class="pt-0.5 text-base font-bold text-slate-700 leading-snug">${text}</p>
+            </div>
+            <div class="mb-2 flex justify-between px-2 text-[10px] font-medium text-slate-400 md:text-xs">
+              <span class="text-indigo-600">当てはまる</span>
+              <span>どちらともいえない</span>
+              <span class="text-rose-500">当てはまらない</span>
+            </div>
+            <div class="flex justify-between gap-1 md:gap-2">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      form.innerHTML = formHtml;
+
+      function collectAnswers() {
+        const formData = new FormData(form);
+        const answers = {};
+        for (const [key, value] of formData.entries()) {
+          answers[key] = parseInt(value, 10);
+        }
+        return answers;
+      }
+
+      function setLoading(loading) {
+        submitBtn.disabled = loading;
+        spinner.classList.toggle('hidden', !loading);
+        submitText.textContent = loading ? 'データを分析中...' : '診断結果を見る';
+      }
+
+      function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      }
+
+      // チャートの描画（見た目をモダンに改修）
+      function drawChart(profile, estimatedRank) {
+        const container = document.getElementById('chartContainer');
+        container.innerHTML = profile.map((prob, index) => {
+          const rankNum = index + 1;
+          const percent = (prob * 100).toFixed(1);
+          const isEst = rankNum === estimatedRank;
+          
+          const barColor = isEst ? 'bg-gradient-to-t from-indigo-600 to-indigo-400 shadow-md' : 'bg-slate-200';
+          const textColor = isEst ? 'text-indigo-700 font-bold' : 'text-slate-500 font-medium';
+          const height = Math.max(1, Number(percent));
+
+          return `
+            <div class="flex w-[14%] flex-col items-center group">
+              <div class="relative flex h-32 w-full items-end justify-center rounded-t-md bg-slate-50">
+                <div class="w-full max-w-[40px] rounded-t-md transition-all duration-1000 ease-out ${barColor} group-hover:opacity-80" style="height: ${height}%;"></div>
+                <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs ${textColor}">${percent}%</span>
+              </div>
+              <div class="mt-3 text-xs sm:text-sm ${textColor}">Rank ${rankNum}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function showResult(response) {
+        if (response.status !== 'success') {
+          alert(`エラー: ${response.message || '不明なエラー'}`);
+          return;
+        }
+
+        const data = response.data;
+        document.getElementById('rawScore').textContent = data.raw_score;
+        document.getElementById('estRank').textContent = `Rank ${data.estimated_rank}`;
+        document.getElementById('scImbalance').textContent = data.subscales.imbalance;
+        document.getElementById('scDeprivation').textContent = data.subscales.deprivation;
+        document.getElementById('scAlienation').textContent = data.subscales.alienation;
+        document.getElementById('scMarginalization').textContent = data.subscales.marginalization;
+
+        drawChart(data.rank_profile || [], data.estimated_rank);
+
+        const result = document.getElementById('result');
+        result.classList.remove('hidden');
+        
+        // 少し遅延させてスムーズスクロール
+        setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        showToast();
+      }
+
+      async function submitForm() {
+        const answers = collectAnswers();
+        setLoading(true);
+
+        try {
+          const response = await fetch(GAS_API_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ answers }),
+          });
+
+          const json = await response.json();
+          showResult(json);
+        } catch (error) {
+          alert(`通信エラーが発生しました: ${error}`);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      submitBtn.addEventListener('click', submitForm);
+    </script>
+  </body>
+</html>
